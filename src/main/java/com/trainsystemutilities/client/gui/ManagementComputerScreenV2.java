@@ -262,6 +262,15 @@ public class ManagementComputerScreenV2 extends JsonLayoutScreen<ManagementCompu
     // === Symbol tab state ===
     // (Phase 9-C: tile / create button / hover frame are all driven by the JSON
     //  layout via <repeat> + <canvas> + visibleKey + onElementClick(button).)
+    /** The symbol grid's scroll (§4.19 ScrollViewport), in rows of SymbolGrid.COLS tiles; the scrollbar shows on its tab only. */
+    final ScrollViewport symbolScroll = new ScrollViewport(() -> SymbolGrid.rows(be().getLineSymbols().size()),
+            SymbolGrid.VISIBLE_ROWS).activeWhen(() -> tabs.is("symbol"));
+
+    /** The symbol the repeat's current tile stands for, scroll added; -1 when the window shows none there. */
+    int symbolRealIdx() {
+        return SymbolGrid.symbolAt(com.manta.api.screen.JsonLayoutEngine.currentRepeatIndex(),
+                symbolScroll.offset(), be().getLineSymbols().size());
+    }
 
     // === Symbol editor popup state ===
     // Phase 24: 電化詳細 popup (列車詳細 popup と同じ overlay 方式で表示)

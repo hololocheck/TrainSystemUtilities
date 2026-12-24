@@ -22,6 +22,7 @@ final class ManagementComputerDispatch {
             case "sched-entries-thumb-drag": return scr.schedEntryScroll.dragThumb(mouseY, pressed);
             case "stations-thumb-drag": return scr.stationScroll.dragThumb(mouseY, pressed);
             case "tickets-thumb-drag": return scr.ticketScroll.dragThumb(mouseY, pressed);
+            case "sym-thumb-drag": return scr.symbolScroll.dragThumb(mouseY, pressed);
             case "sched-share-thumb-drag": return scr.schedShareScroll.dragThumb(mouseY, pressed);
             case "sched-station-thumb-drag": return scr.schedEditor.dragStationThumb(mouseY, pressed);
             case "sched-edit-body-drag": return scr.schedEditor.dragEditThumb(mouseX, mouseY, pressed);
@@ -175,6 +176,10 @@ final class ManagementComputerDispatch {
         }
         if ("tickets-list-scroll".equals(key)) {
             scr.ticketScroll.scroll(delta);  // ScrollViewport が clamp 内包 (§4.19)
+            return true;
+        }
+        if ("sym-list-scroll".equals(key)) {
+            scr.symbolScroll.scroll(delta);   // a row of the grid per notch
             return true;
         }
         // Symbol editor field wheel-edit (wheel-up = increase) — controller 委譲
@@ -450,12 +455,12 @@ final class ManagementComputerDispatch {
                 case "sym-tile":
                 case "sym-tile-badge":   // canvas は auto-clickable のため innermost-rule でこちらに来る
                 case "sym-tile-name": {
-                    int ri = com.manta.api.screen.JsonLayoutEngine.currentRepeatIndex();
-                    if (ri >= 0 && ri < scr.be().getLineSymbols().size()) {
+                    int idx = scr.symbolRealIdx();   // the tile's symbol, the scrolled rows added
+                    if (idx >= 0) {
                         if (button == 1) {
-                            scr.symbolDelete.ask(ri);
+                            scr.symbolDelete.ask(idx);
                         } else {
-                            scr.openSymbolEditorExisting(ri);
+                            scr.openSymbolEditorExisting(idx);
                         }
                     }
                     return;

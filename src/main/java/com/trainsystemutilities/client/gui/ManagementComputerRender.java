@@ -161,10 +161,9 @@ final class ManagementComputerRender {
                 scr.drawSymbolBadge(g, x, y, Math.min(w, h), scr.symEditor.buildSymbol());
             }
             case "sym-tile-badge" -> {
-                int ri = com.manta.api.screen.JsonLayoutEngine.currentRepeatIndex();
-                var syms = scr.be().getLineSymbols();
-                if (ri >= 0 && ri < syms.size()) {
-                    scr.drawSymbolBadge(g, x, y, Math.min(w, h), syms.get(ri));
+                int idx = scr.symbolRealIdx();
+                if (idx >= 0) {
+                    scr.drawSymbolBadge(g, x, y, Math.min(w, h), scr.be().getLineSymbols().get(idx));
                 }
             }
             case "map" -> scr.mapRenderer.draw(g, x, y, w, h, scr.fontOrNull(), scr.leftPosAccess(), scr.topPosAccess(), scr.mapNodes, scr.mapEdges, scr.mapStations, scr.mapSignals, scr.mapTrains);
@@ -476,19 +475,15 @@ final class ManagementComputerRender {
 
     static void renderSymbolTileHoverPreview(ManagementComputerScreenV2 scr, GuiGraphics g, int mouseX, int mouseY) {
         var symbols = scr.be().getLineSymbols();
-        // タイル位置: (CONTENT_X + 6, CONTENT_Y + 22) から 7 cols × stride (36+4)。
-        // gen 側の SYM_TAB_PAD=6, SYM_TILE=36, SYM_GAP=4, SYM_COLS=7。
-        final int SYM_TILE = 36, SYM_GAP = 4, SYM_COLS = 7;
-        final int CONTENT_X_LOCAL = 148, CONTENT_Y_LOCAL = 35;  // gen 側と整合
+        // The tile under the pointer, by the grid the layout draws (SymbolGrid) and the rows scrolled away - until
+        // 2026-11-14 a 7-column grid of its own, which named another symbol from the second row on (real client).
         // タイルの stride / サイズは dialog-local の値なので、grid もマウスも local で扱う。
         // leftPos + local は UI スケールつまみが 1.0 のときしか描画位置と一致しない
         // (実機 2026-09-12、つまみ 0.910)。hit 結果は index だけで、下の描画には使わない。
-        int gridX0 = CONTENT_X_LOCAL + 6;
-        int gridY0 = CONTENT_Y_LOCAL + 22;
-        int idx = scr.symbolHover.update(
+        int idx = scr.symbolHover.track(SymbolGrid.symbolUnder(
                 (int) Math.round(scr.toLocalMxAccess(mouseX)),
                 (int) Math.round(scr.toLocalMyAccess(mouseY)),
-                gridX0, gridY0, SYM_TILE, SYM_GAP, SYM_COLS, symbols.size());
+                scr.symbolScroll.offset(), symbols.size()));
         if (idx < 0) return;
         var sym = symbols.get(idx);
 

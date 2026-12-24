@@ -453,13 +453,21 @@ final class ManagementComputerPush {
         p.bool("tab-symbol-active-empty", inSymbol && syms.isEmpty());
         p.text("sym-tab-title", inSymbol
                 ? Component.translatable("tsu.mc.line_symbols_fmt", syms.size()).getString() : null);
-        p.number("sym-grid-count", syms.size());
-        for (int r = 0; r < syms.size(); r++) {
+        // A window of SymbolGrid.VISIBLE_ROWS rows: the engine draws every row a repeat is given, wherever it falls.
+        // The list shrinks under the offset when a delete comes back from the server.
+        scr.symbolScroll.clamp();
+        int offset = scr.symbolScroll.offset();
+        p.bool("sym-scrollbar-visible", scr.symbolScroll.needsScrollbar());
+        p.offset("sym-scrollbar-thumb-y", scr.symbolScroll.thumbY(0, SymbolGrid.TRACK_H - 2, SymbolGrid.THUMB_H));
+        p.number("sym-scrollbar-thumb-h", SymbolGrid.THUMB_H);
+        int tiles = SymbolGrid.tilesShown(syms.size(), offset);
+        p.number("sym-grid-count", tiles);
+        for (int r = 0; r < tiles; r++) {
             if (!inSymbol) {
                 p.text("sym-tile-name", r, null);
                 continue;
             }
-            String name = syms.get(r).getName();
+            String name = syms.get(SymbolGrid.symbolAt(r, offset, syms.size())).getName();
             // Cut to the tile's width (36 - 2).
             p.text("sym-tile-name", r, name.isEmpty() ? "" : com.manta.api.hud.HudText.ellipsize(scr.fontOrNull(), name, 34));
         }
